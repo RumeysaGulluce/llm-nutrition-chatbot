@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Eating Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 800px;
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+        
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .input-container {
+            padding: 20px;
+            background: white;
+            border-radius: 0 0 20px 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #667eea;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        .score-container {
+            margin-top: 10px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            font-size: 13px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+        
+        .score-bar {
+            width: 60%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease-out;
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 10px;
+            text-align: center;
+        }
+        
+        .info {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            padding: 20px;
+        }
+        
+        /* Analysis Debug Panel */
+        .mcp-debug {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-left: 3px solid #667eea;
+            border-radius: 8px;
+            font-size: 11px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .mcp-debug-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .mcp-category {
+            margin: 5px 0;
+            padding: 5px;
+            background: white;
+            border-radius: 4px;
+        }
+        
+        .mcp-detected {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .mcp-not-detected {
+            color: #95a5a6;
+        }
+        
+        .mcp-negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .mcp-depth {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+        
+        .mcp-depth-deep {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .mcp-depth-moderate {
+            background: #f39c12;
+            color: white;
+        }
+        
+        .mcp-depth-superficial {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .mcp-toggle {
+            cursor: pointer;
+            font-size: 10px;
+            color: #667eea;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥗 Healthy Eating Chatbot</h1>
+            <p>Your AI-powered nutrition assistant</p>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="info">
+                Click "Start" button to begin the conversation
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    id="messageInput" 
+                    placeholder="Type your message..." 
+                    disabled
+                />
+                <button id="startBtn" onclick="startConversation()">Start</button>
+                <button id="sendBtn" onclick="sendMessage()" style="display: none;">Send</button>
+                <button id="newChatBtn" onclick="resetConversation()" style="display: none; background: #95a5a6;">New Chat</button>
+            </div>
+            <div id="error" class="error"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api/v1';
+        let conversationId = null;
+        let isProcessing = false;
+
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const startBtn = document.getElementById('startBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const errorDiv = document.getElementById('error');
+        
+        function resetConversation() {
+            // Clear all state
+            conversationId = null;
+            isProcessing = false;
+            
+            // Reset UI to initial state
+            chatContainer.innerHTML = '<div class="info">Click "Start" button to begin the conversation</div>';
+            messageInput.value = '';
+            messageInput.disabled = true;
+            errorDiv.textContent = '';
+            
+            // Reset buttons to initial state
+            startBtn.style.display = 'block';
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start';
+            sendBtn.style.display = 'none';
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send';
+            newChatBtn.style.display = 'none';
+        }
+
+        async function startConversation() {
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            startBtn.disabled = true;
+            startBtn.textContent = 'Starting...';
+            errorDiv.textContent = '';
+            
+            try {
+                const response = await fetch(`${API_URL}/conversations`, {
+                    method: 'POST'
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to start conversation');
+                }
+                
+                const data = await response.json();
+                conversationId = data.conversation_id;
+                
+                chatContainer.innerHTML = '';
+                addMessage(data.bot_message, 'bot');
+                
+                startBtn.style.display = 'none';
+                sendBtn.style.display = 'block';
+                newChatBtn.style.display = 'block';
+                messageInput.disabled = false;
+                messageInput.focus();
+                
+            } catch (error) {
+                errorDiv.textContent = `Error: ${error.message}`;
+                startBtn.disabled = false;
+                startBtn.textContent = 'Start';
+            } finally {
+                isProcessing = false;
+            }
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            
+            if (!message || isProcessing) return;
+            
+            isProcessing = true;
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Sending...';
+            errorDiv.textContent = '';
+            
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Create empty div for bot message
+            const botMessageDiv = document.createElement('div');
+            botMessageDiv.className = 'message bot';
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = '<span class="loading"></span>';
+            botMessageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(botMessageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            try {
+                // Use STREAMING ENDPOINT
+                const response = await fetch(`${API_URL}/conversations/${conversationId}/messages/stream`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to send message');
+                }
+                
+                // Read Server-Sent Events
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let botResponse = '';
+                let finalData = null;
+                
+                // Clear loading
+                contentDiv.textContent = '';
+                
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    
+                    // SSE data received
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const jsonStr = line.substring(6);
+                            try {
+                                const data = JSON.parse(jsonStr);
+                                
+                                if (data.error) {
+                                    throw new Error(data.error);
+                                }
+                                
+                                if (data.token) {
+                                    // Token received - display it
+                                    botResponse += data.token;
+                                    contentDiv.textContent = botResponse;
+                                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                                }
+                                
+                                if (data.done) {
+                                    // Final chunk - contains metadata
+                                    finalData = data;
+                                    
+                                    // DEBUG: Log MCP data to console
+                                    console.log('Final chunk received:', data);
+                                    console.log('MCP Analysis:', data.mcp_analysis);
+                                    
+                                    // Show MCP analysis results (debug)
+                                    if (data.mcp_analysis) {
+                                        showAnalysisDebug(botMessageDiv, data.mcp_analysis);
+                                    } else {
+                                        console.warn('MCP analysis missing in final chunk!');
+                                    }
+                                }
+                            } catch (e) {
+                                console.error('JSON parse error:', e);
+                            }
+                        }
+                    }
+                }
+                
+                // If conversation ended, show scores
+                if (finalData && finalData.is_complete && finalData.final_scores) {
+                    showScores(finalData.final_scores);
+                }
+                
+            } catch (error) {
+                contentDiv.textContent = 'Sorry, an error occurred.';
+                errorDiv.textContent = `Error: ${error.message}`;
+            } finally {
+                isProcessing = false;
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Send';
+                messageInput.focus();
+            }
+        }
+
+        function addMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(contentDiv);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            return messageDiv;
+        }
+
+        function showScores(scores) {
+            const categories = {
+                'fruits_vegetables': 'Fruits & Vegetables',
+                'hydration': 'Hydration',
+                'balanced_meals': 'Balanced Meals',
+                'processed_foods': 'Processed Foods',
+                'meal_timing': 'Meal Timing'
+            };
+            
+            let html = `<div class="score-container">
+                <strong>🎯 Your Final Scores (Total: ${scores.total_score}/100)</strong><br><br>`;
+            
+            for (const [key, name] of Object.entries(categories)) {
+                if (scores[key]) {
+                    const score = scores[key].score;
+                    html += `
+                        <div class="score-item">
+                            <span>${name}:</span>
+                            <span><strong>${score}/100</strong></span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${score}%"></div>
+                        </div>
+                    `;
+                }
+            }
+            
+            html += '</div>';
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            messageDiv.innerHTML = `<div class="message-content">${html}</div>`;
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Completed';
+        }
+        
+        function showAnalysisDebug(parentDiv, mcpAnalysis) {
+            const categoryNames = {
+                'fruits_vegetables': '🍎 Fruits & Vegetables',
+                'hydration': '💧 Hydration',
+                'balanced_meals': '🍽️ Balanced Meals',
+                'processed_foods': '🚫 Processed Foods',
+                'meal_timing': '⏰ Meal Timing'
+            };
+            
+            let debugHtml = '<div class="mcp-debug">';
+            debugHtml += '<div class="mcp-debug-title">📊 Nutrition Analysis Results <span style="font-size: 0.8em; color: #999;">(Detected in this turn)</span> <span class="mcp-toggle" onclick="this.parentElement.parentElement.style.display=\'none\'">✖</span></div>';
+            
+            for (const [key, result] of Object.entries(mcpAnalysis)) {
+                if (result && typeof result === 'object') {
+                    const detected = result.detected || false;
+                    const confidence = result.confidence || 0;
+                    const depth = result.depth || 'none';
+                    const negativeContext = result.negative_context || false;
+                    
+                    let statusClass = detected ? 'mcp-detected' : 'mcp-not-detected';
+                    let statusText = detected ? '✓ Detected' : '✗ Not detected';
+                    
+                    if (negativeContext) {
+                        statusClass = 'mcp-negative';
+                        statusText = '⚠️ Negative context';
+                    }
+                    
+                    let depthClass = `mcp-depth mcp-depth-${depth}`;
+                    let depthText = depth;
+                    
+                    debugHtml += `
+                        <div class="mcp-category">
+                            <strong>${categoryNames[key] || key}</strong>: 
+                            <span class="${statusClass}">${statusText}</span>
+                            ${detected ? `<span class="${depthClass}">${depthText}</span>` : ''}
+                            ${detected ? `<small>(conf: ${(confidence * 100).toFixed(0)}%)</small>` : ''}
+                        </div>
+                    `;
+                }
+            }
+            
+            debugHtml += '</div>';
+            
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = debugHtml;
+            parentDiv.appendChild(tempDiv.firstChild);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !isProcessing) {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
+
