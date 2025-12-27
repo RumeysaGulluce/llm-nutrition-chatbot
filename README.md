@@ -31,8 +31,23 @@ AI-powered chatbot that has natural conversations about eating habits and scores
 cp .env.example .env
 
 # 2. Edit .env and add your OpenAI API key
-# OPENAI_API_KEY=sk-your-key-here
+nano .env
+# or use any text editor: code .env, vim .env, etc.
+```
 
+**Add your API key to .env file:**
+```env
+OPENAI_API_KEY=sk-your-actual-api-key-here
+```
+
+**How to get an OpenAI API key:**
+1. Go to [OpenAI Platform](https://platform.openai.com/api-keys)
+2. Sign up or log in
+3. Click "Create new secret key"
+4. Copy the key (starts with `sk-`)
+5. Paste it in your `.env` file
+
+```bash
 # 3. Start all services
 docker-compose up -d
 
@@ -208,26 +223,38 @@ See [LOCAL_SETUP.md](LOCAL_SETUP.md) for instructions.
 
 ## Environment Variables
 
-Required variables in `.env`:
+All configuration is done through the `.env` file. Copy from template and customize:
+
+```bash
+cp .env.example .env
+```
+
+**Required variables:**
 
 ```env
-# OpenAI API
-OPENAI_API_KEY=sk-your-key-here
+# OpenAI API (REQUIRED)
+# Get your key from: https://platform.openai.com/api-keys
+OPENAI_API_KEY=sk-your-actual-openai-api-key-here
 
-# MongoDB
+# MongoDB (default values work with Docker)
 MONGODB_HOST=mongodb
 MONGODB_PORT=27017
 MONGODB_DB=chatbot_db
 
-# Redis
+# Redis (default values work with Docker)
 REDIS_HOST=redis
 REDIS_PORT=6379
 
-# Django
-SECRET_KEY=your-secret-key
+# Django (change SECRET_KEY in production)
+SECRET_KEY=your-secret-key-change-in-production
 DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 ```
+
+**Important:**
+- Never commit `.env` file to git (already in .gitignore)
+- Change `SECRET_KEY` before deploying to production
+- Keep your `OPENAI_API_KEY` private
 
 ## Features
 
